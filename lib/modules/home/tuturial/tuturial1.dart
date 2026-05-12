@@ -49,28 +49,30 @@ class _Tuturial1State extends State<Tuturial1>
         Scaffold(
           extendBodyBehindAppBar: true,
           backgroundColor: Colors.transparent,
-          body: Column(
-            children: [
-              const SizedBox(height: 120), // Adjusted for status bar
-              _buildRhythmScale(),
-              const SizedBox(height: 60),
-              // The central character
-              Center(
-                child: SlideTransition(
-                  position: _animation,
-                  child: Image.asset(
-                    'assets/images/mini.png',
-                    height: 280,
-                    fit: BoxFit.contain,
+          body: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 40), // Adjusted for status bar
+                _buildRhythmScale(),
+                const SizedBox(height: 60),
+                // The central character
+                Center(
+                  child: SlideTransition(
+                    position: _animation,
+                    child: Image.asset(
+                      'assets/images/mini.png',
+                      height: 280,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
-              ),
-              const Spacer(),
-              _buildTextContent(),
-              const SizedBox(height: 40),
-              _buildNextButton(),
-              const SizedBox(height: 60),
-            ],
+                const Spacer(),
+                _buildTextContent(),
+                const SizedBox(height: 40),
+                _buildNextButton(),
+                const SizedBox(height: 60),
+              ],
+            ),
           ),
         )
       ],

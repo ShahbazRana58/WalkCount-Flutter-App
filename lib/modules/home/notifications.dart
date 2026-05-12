@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:walkcount/core/widgets/gradient_wrapper.dart';
+import 'package:walkcount/widgets/onbaord_bg.dart';
 import '../../../core/theme/app_colors.dart';
 
 class NotificationsScreen extends StatelessWidget {
@@ -12,8 +12,10 @@ class NotificationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final String uid = FirebaseAuth.instance.currentUser?.uid ?? "";
 
-    return GradientWrapper(
-        child: Scaffold(
+    return Stack(
+      children: [
+        const OnbaordBg(path: 'assets/images/analytics-bg.png',),
+        Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
@@ -23,9 +25,20 @@ class NotificationsScreen extends StatelessWidget {
               "notifications_title".tr, // Or use direct string: e.g., "Notifications"
               style: const TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            leading: IconButton(
-              onPressed: () => Get.back(),
-              icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.textMain, size: 20),
+            leading: GestureDetector(
+              onTap: () => Get.back(),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(0.05)),
+                  ),
+                  child: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textMain, size: 18),
+                ),
+              ),
             ),
           ),
           body: StreamBuilder<QuerySnapshot>(
@@ -153,7 +166,8 @@ class NotificationsScreen extends StatelessWidget {
               );
             },
           ),
-        ),
+        )
+      ],
     );
   }
 }

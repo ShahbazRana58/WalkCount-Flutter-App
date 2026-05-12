@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:walkcount/widgets/snackbar.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/gradient_wrapper.dart';
+import '../../widgets/onbaord_bg.dart';
 
 class ManageProfileScreen extends StatefulWidget {
   const ManageProfileScreen({super.key});
@@ -17,64 +18,67 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
   final user = FirebaseAuth.instance.currentUser;
   final TextEditingController _nameController = TextEditingController();
   bool _isLoading = false;
-  final String maleProfileUrl = "https://cdn-icons-png.flaticon.com/512/4140/4140048.png";
-  final String femaleProfileUrl = "https://cdn-icons-png.flaticon.com/512/4140/4140047.png";
+  final String maleProfileUrl = "assets/images/malee.png";
+  final String femaleProfileUrl = "assets/images/femalee.png";
 
   String? _selectedImageUrl;
 
   @override
   Widget build(BuildContext context) {
-    return GradientWrapper(
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: Colors.transparent,
-        body: Stack(
-          children: [
-            SafeArea(
-              top: false,
-              child: FutureBuilder<DocumentSnapshot>(
-                future: FirebaseFirestore.instance.collection('users').doc(user?.uid).get(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasData && _nameController.text.isEmpty) {
-                    final data = snapshot.data!.data() as Map<String, dynamic>?;
+    return Stack(
+      children: [
+        const OnbaordBg(path: 'assets/images/analytics-bg.png',),
+        Scaffold(
+          extendBodyBehindAppBar: true,
+          backgroundColor: Colors.transparent,
+          body: Stack(
+            children: [
+              SafeArea(
+                top: false,
+                child: FutureBuilder<DocumentSnapshot>(
+                  future: FirebaseFirestore.instance.collection('users').doc(user?.uid).get(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasData && _nameController.text.isEmpty) {
+                      final data = snapshot.data!.data() as Map<String, dynamic>?;
 
-                    if (data != null) {
-                      _nameController.text = data['name'] ?? "";
+                      if (data != null) {
+                        _nameController.text = data['name'] ?? "";
 
-                      if (data.containsKey('profileUrl')) {
-                        _selectedImageUrl ??= data['profileUrl'];
+                        if (data.containsKey('profileUrl')) {
+                          _selectedImageUrl ??= data['profileUrl'];
+                        }
                       }
                     }
-                  }
 
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.only(
-                        left: 24,
-                        right: 24,
-                        top: MediaQuery.of(context).padding.top + 10,
-                        bottom: 30
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 60),
-                        _buildHeader(),
-                        const SizedBox(height: 40),
-                        _buildImageSelection(),
-                        const SizedBox(height: 20),
-                        _buildProfileCard(),
-                        const SizedBox(height: 30),
-                        _buildSaveButton(),
-                      ],
-                    ),
-                  );
-                },
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.only(
+                          left: 24,
+                          right: 24,
+                          top: MediaQuery.of(context).padding.top + 10,
+                          bottom: 30
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 60),
+                          _buildHeader(),
+                          const SizedBox(height: 40),
+                          _buildImageSelection(),
+                          const SizedBox(height: 20),
+                          _buildProfileCard(),
+                          const SizedBox(height: 30),
+                          _buildSaveButton(),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-            _buildBackButton(context),
-          ],
-        ),
-      ),
+              _buildBackButton(context),
+            ],
+          ),
+        )
+      ],
     );
   }
 
@@ -131,7 +135,7 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
             child: CircleAvatar(
               radius: 40,
               backgroundColor: AppColors.surface,
-              backgroundImage: NetworkImage(url),
+              backgroundImage: AssetImage(url),
             ),
           ),
           const SizedBox(height: 8),
@@ -151,8 +155,12 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: AppColors.textSecondary.withOpacity(0.1),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,8 +311,8 @@ class _ManageProfileScreenState extends State<ManageProfileScreen> {
       child: ElevatedButton(
         onPressed: _isLoading ? null : _saveProfile,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFB4E6D8),
-          foregroundColor: const Color(0xFF2D4A43),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           elevation: 0,
         ),

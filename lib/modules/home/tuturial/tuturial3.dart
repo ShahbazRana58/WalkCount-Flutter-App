@@ -49,48 +49,50 @@ class _Tuturial3State extends State<Tuturial3>
         Scaffold(
           extendBodyBehindAppBar: true,
           backgroundColor: Colors.transparent,
-          body: Column(
-            children: [
-              const SizedBox(height: 120),
-              // 1. Modified Rhythm Scale for "Low Rhythm" state
-              _buildLowRhythmScale(),
+          body: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 40),
+                // 1. Modified Rhythm Scale for "Low Rhythm" state
+                _buildLowRhythmScale(),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              // 2. Speech Bubble (Consistent with Tuturial2)
-              _buildSpeechBubble("It lowers when you stay still.."),
+                // 2. Speech Bubble (Consistent with Tuturial2)
+                _buildSpeechBubble("It lowers when you stay still.."),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              // 3. Central Character
-              Center(
-                child: SlideTransition(
-                  position: _animation,
-                  child: Image.asset(
-                    'assets/images/mini.png',
-                    height: 280,
-                    fit: BoxFit.contain,
+                // 3. Central Character
+                Center(
+                  child: SlideTransition(
+                    position: _animation,
+                    child: Image.asset(
+                      'assets/images/mini.png',
+                      height: 280,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
-              ),
 
-              const Spacer(),
+                const Spacer(),
 
-              // 4. Updated Bottom Title
-              const Text(
-                "Low Rhythm",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5, // Reduced letter spacing for "Low Rhythm"
+                // 4. Updated Bottom Title
+                const Text(
+                  "Low Rhythm",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5, // Reduced letter spacing for "Low Rhythm"
+                  ),
                 ),
-              ),
-              const SizedBox(height: 40),
-              _buildNextButton(),
-              const SizedBox(height: 60),
-            ],
+                const SizedBox(height: 40),
+                _buildNextButton(),
+                const SizedBox(height: 60),
+              ],
+            ),
           ),
         )
       ],

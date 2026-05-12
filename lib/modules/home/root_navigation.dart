@@ -79,7 +79,7 @@ class _RootNavigationPageState extends State<RootNavigationPage> {
                       _buildNavItem(Icons.home_outlined, 0),
                       _buildNavItem(Icons.show_chart_rounded, 1),
                       _buildNavItem(Icons.emoji_events_outlined, 2),
-                      _buildNavItem(Icons.show_chart_rounded, 3),
+                      _buildNavItem(Icons.history, 3),
                     ],
                   ),
                 ),

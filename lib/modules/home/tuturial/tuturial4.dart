@@ -49,49 +49,51 @@ class _Tuturial4State extends State<Tuturial4>
         Scaffold(
           extendBodyBehindAppBar: true,
           backgroundColor: Colors.transparent,
-          body: Column(
-            children: [
-              const SizedBox(height: 120),
-              // 1. Rhythm Scale (Centered for Balanced state)
-              _buildBalancedRhythmScale(),
+          body: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 40),
+                // 1. Rhythm Scale (Centered for Balanced state)
+                _buildBalancedRhythmScale(),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              // 2. Speech Bubble with multi-line text
-              _buildSpeechBubble(
-                "Your rhythm stays balanced when you\nuse the app daily...\nAnd complete your daily walking goal",
-              ),
+                // 2. Speech Bubble with multi-line text
+                _buildSpeechBubble(
+                  "Your rhythm stays balanced when you\nuse the app daily...\nAnd complete your daily walking goal",
+                ),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              // 3. Central Character
-              Center(
-                child: SlideTransition(
-                  position: _animation,
-                  child: Image.asset(
-                    'assets/images/mini.png',
-                    height: 280,
-                    fit: BoxFit.contain,
+                // 3. Central Character
+                Center(
+                  child: SlideTransition(
+                    position: _animation,
+                    child: Image.asset(
+                      'assets/images/mini.png',
+                      height: 280,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
-              ),
 
-              const Spacer(),
+                const Spacer(),
 
-              // 4. Bottom Title
-              const Text(
-                "Balanced Rhythm",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+                // 4. Bottom Title
+                const Text(
+                  "Balanced Rhythm",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 40),
-              _buildNextButton(),
-              const SizedBox(height: 60),
-            ],
+                const SizedBox(height: 40),
+                _buildNextButton(),
+                const SizedBox(height: 60),
+              ],
+            ),
           ),
         )
       ],

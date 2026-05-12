@@ -140,6 +140,7 @@ class StepTrackerProvider {
     if (savedBaseline == null) {
       savedBaseline = totalSensorSteps;
       await prefs.setInt('baseline_$date', savedBaseline);
+      _lastSyncedSteps = 0;
       debugPrint("Baseline set: $savedBaseline");
     }
 
@@ -157,7 +158,7 @@ class StepTrackerProvider {
     // Sync every 10 steps
     if ((_todaySteps - _lastSyncedSteps).abs() >= 10) {
       _syncToFirebase(date, _todaySteps);
-      _lastSyncedSteps = _todaySteps;
+      // _lastSyncedSteps = _todaySteps;
     }
   }
 
@@ -165,7 +166,8 @@ class StepTrackerProvider {
     int dailyGoal = prefs.getInt('cached_daily_goal') ?? 6000;
     bool hasNotifiedToday = prefs.getBool('goal_notified_$date') ?? false;
 
-    if (currentSteps >= dailyGoal && !hasNotifiedToday) {
+    int weightedSteps = (currentSteps / 1.5).round();
+    if (weightedSteps >= dailyGoal && !hasNotifiedToday) {
       final String title = 'Goal Reached! 🎉';
       final String body = 'Congratulations! You have completed your daily goal of $dailyGoal steps.';
 
@@ -228,6 +230,15 @@ class StepTrackerProvider {
     final user = _auth.currentUser;
     if (user == null || currentUserId.isEmpty) return;
 
+    // 1. Calculate the 'Weighted' version of current total steps
+    int currentWeightedTotal = (steps / 1.5).round();
+
+    // 2. Calculate the 'Weighted' version of where we were at the last sync
+    int lastWeightedTotal = (_lastSyncedSteps / 1.5).round();
+
+    // 3. The increment is the difference between these two rounded totals
+    int weightedIncrement = currentWeightedTotal - lastWeightedTotal;
+
     try {
       WriteBatch batch = _firestore.batch();
       DocumentReference historyRef = _firestore
@@ -236,23 +247,31 @@ class StepTrackerProvider {
           .collection('steps_history')
           .doc(date);
 
-      DocumentReference userRef = _firestore.collection('users').doc(currentUserId);
+      DocumentReference userRef = _firestore.collection('users').doc(
+          currentUserId);
 
+      // Update the daily document with the current rounded total
       batch.set(historyRef, {
-        'steps': steps,
+        'steps': currentWeightedTotal,
         'lastUpdated': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
-      int difference = steps - _lastSyncedSteps;
-      if (difference > 0) {
+      // Only increment lifetime if the rounded difference is > 0
+      if (weightedIncrement > 0) {
         batch.set(userRef, {
-          'total_lifetime_steps': FieldValue.increment(difference),
+          'total_lifetime_steps': FieldValue.increment(weightedIncrement),
           'last_active': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
       }
 
       await batch.commit();
-      debugPrint("Firebase sync success: $steps steps");
+
+      // IMPORTANT: Update _lastSyncedSteps with the RAW value
+      // to keep the comparison consistent next time.
+      _lastSyncedSteps = steps;
+
+      debugPrint(
+          "Synced: $currentWeightedTotal (Weighted), Increment: $weightedIncrement");
     } catch (e) {
       _pendingSteps = steps;
       _pendingDate = date;

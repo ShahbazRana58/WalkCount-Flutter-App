@@ -6,14 +6,11 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:walkcount/modules/auth/signup.dart';
 import 'package:walkcount/modules/home/root_navigation.dart';
+import 'package:walkcount/widgets/onbaord_bg.dart';
 import '../../../core/services/google_auth_service.dart';
 import '../../core/services/foreground_service_manager.dart';
-import '../../core/theme/app_colors.dart';
-import '../../widgets/button.dart';
 import '../../widgets/snackbar.dart';
-import '../../widgets/text_field.dart';
 import '../onboarding/welcome.dart';
-import 'forgot_password.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -254,99 +251,158 @@ class _LoginScreenState extends State<LoginScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         body: Stack(
           children: [
+            // Ambient background gradients
+            const OnbaordBg(),
+
             SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 30),
+                padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 20),
-                    const Text("WalkCount", style: TextStyle(color: AppColors.primaryNeon, fontSize: 24, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 20),
-                    Text("welcome".tr, style: TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.bold)),
-                    Text("back".tr, style: TextStyle(color: Color(0xFF7C83FD), fontSize: 38, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 10),
-                    Text("digital_aura_hint".tr, style: TextStyle(color: AppColors.textSecondary, fontSize: 10, letterSpacing: 1.2)),
                     const SizedBox(height: 40),
-                    VibeTextField(label: "email_label".tr, hint: "email_hint".tr, icon: Icons.email_outlined, controller: _emailController),
-                    const SizedBox(height: 20),
-                    VibeTextField(label: "password_label".tr, hint: "password_hint".tr, icon: Icons.lock_outline, isPassword: true, controller: _passwordController),
-                    // Inside your LoginScreen build method:
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () {
-                          // Navigate to the new screen
-                          Get.to(() => const ForgotPasswordScreen());
-                        },
-                        child: Text("forgot_password".tr,
-                            style: TextStyle(color: Colors.blueAccent, fontSize: 12)),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    VibeButton(
-                        text: _busy ? "logging_in".tr : "login_button".tr,
-                        onPressed: _busy ? (){} : () {
-                      _handleEmailLogin();
-                    }),
-                    const SizedBox(height: 30),
-                    Text("connect_socials".tr, style: TextStyle(color: AppColors.textSecondary, fontSize: 10)),
-                    const SizedBox(height: 20),
-                    _buildGoogleButton(),
-                    const SizedBox(height: 10),
+
+                    // Logo Section
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text("no_account".tr, style: TextStyle(color: Colors.white70)),
-                        TextButton(
-                            onPressed: () {
-                              Get.to(SignUpScreen());
-                            },
-                            child: Text(
-                                "begin_journey".tr,
-                                style: TextStyle(
-                                    color: Colors.pinkAccent,
-                                    fontWeight: FontWeight.bold
-                                )
-                            )
+                        Image.asset(
+                          'assets/images/logoo.png',
+                          width: 100,
                         ),
                       ],
-                    )
+                    ),
+
+                    const SizedBox(height: 40),
+
+                    // Header
+                    const Text(
+                      "Welcome Back",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "Let's get back into rhythm.",
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.7),
+                        fontSize: 16,
+                      ),
+                    ),
+
+                    const SizedBox(height: 48),
+
+                    // Input Fields
+                    _buildFieldLabel("Email Identifier"),
+                    _buildSSTextField(
+                      controller: _emailController,
+                      hint: "Email",
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    _buildFieldLabel("Secret Key"),
+                    _buildSSTextField(
+                      controller: _passwordController,
+                      hint: "............",
+                      isPassword: true,
+                    ),
+
+                    const SizedBox(height: 48),
+
+                    // 1. Primary Login Button (White with Glow)
+                    Container(
+                      decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.white.withOpacity(0.2),
+                            blurRadius: 25,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: _busy ? null : _handleEmailLogin,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black,
+                          minimumSize: const Size.fromHeight(56),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          _busy ? "Signing in..." : "Sign In", // Updated label for login context
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // 2. Google Button
+                    OutlinedButton(
+                      onPressed: _googlebusy? null : _handleGoogle,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(56),
+                        side: BorderSide(color: Colors.white.withOpacity(0.2)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.g_mobiledata, size: 30), // Using built-in icon as placeholder
+                          const SizedBox(width: 8),
+                          const Text("Continue with Google"),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 32),
+                    Divider(color: Colors.white.withOpacity(0.1)),
+                    const SizedBox(height: 32),
+
+                    // Footer
+                    Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "Don't have an account? ",
+                            style: TextStyle(color: Colors.white.withOpacity(0.5)),
+                          ),
+                          GestureDetector(
+                            onTap: () => Get.to(() => SignUpScreen()),
+                            child: const Text(
+                              "Sign up",
+                              style: TextStyle(
+                                color: Color(0xFF7C83FD),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),
             ),
 
-            // Language Toggle
-            Positioned(
-              top: MediaQuery.of(context).padding.top + 10,
-              right: 20,
-              child: _buildModernLanguageDropdown(),
-            ),
-            // --- ADD THIS BLOCKER LAYER HERE ---
-            if (_googlebusy)
-              Container(
-                color: Colors.black.withOpacity(0.3), // Semi-transparent overlay
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CircularProgressIndicator(
-                        color: AppColors.primaryNeon,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        "loading".tr,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            if (_googlebusy || _busy)
+              const Positioned.fill(
+                child: Center(child: CircularProgressIndicator(color: Colors.white)),
               ),
           ],
         ),
@@ -354,89 +410,40 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildGoogleButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: OutlinedButton(
-        // onPressed: _busy ? null : _handleGoogle,
-        onPressed: (){
-          _handleGoogle();
-        },
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.surface,
-          side: const BorderSide(color: AppColors.primaryNeon),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          elevation: 0,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.g_mobiledata, size: 45,),
-            Text(
-              "google_login".tr,
-              style: TextStyle(
-                  color: AppColors.textMain,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold
-              ),
-            ),
-          ],
-        ),
+  // --- Helper Widgets matching SS style ---
+
+  Widget _buildFieldLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0, left: 4),
+      child: Text(
+        label,
+        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
       ),
     );
   }
 
-  Widget _buildModernLanguageDropdown() {
-    // Current selected code fallback to 'en'
-    final currentLanguageCode = Get.locale?.languageCode ?? 'en';
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primaryNeon.withOpacity(0.4), width: 1),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: currentLanguageCode,
-          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primaryNeon, size: 20),
-          dropdownColor: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          onChanged: (String? newLangCode) {
-            if (newLangCode != null) {
-              Locale targetLocale;
-              switch (newLangCode) {
-                case 'en':
-                  targetLocale = const Locale('en', 'US');
-                  break;
-                case 'de':
-                  targetLocale = const Locale('de', 'DE');
-                  break;
-                case 'fr':
-                  targetLocale = const Locale('fr', 'FR');
-                  break;
-                default:
-                  targetLocale = const Locale('en', 'US');
-              }
-              Get.updateLocale(targetLocale);
-            }
-          },
-          items: const [
-            DropdownMenuItem(
-              value: 'en',
-              child: Text("🇬🇧 EN", style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-            ),
-            DropdownMenuItem(
-              value: 'de',
-              child: Text("🇩🇪 DE", style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-            ),
-            DropdownMenuItem(
-              value: 'fr',
-              child: Text("🇫🇷 FR", style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-            ),
-          ],
+  Widget _buildSSTextField({
+    required TextEditingController controller,
+    required String hint,
+    bool isPassword = false,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: isPassword,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
+        filled: true,
+        fillColor: Colors.white.withOpacity(0.05),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF7C83FD), width: 1),
         ),
       ),
     );

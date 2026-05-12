@@ -41,7 +41,7 @@ class NotificationService {
         ?.createNotificationChannel(_channel);
 
     const initializationSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('ic_notification'),
       iOS: DarwinInitializationSettings(),
     );
 
@@ -82,7 +82,7 @@ class NotificationService {
               channelDescription: _channel.description,
               importance: Importance.max,
               priority: Priority.high,
-              icon: 'ic_launcher',
+              icon: 'ic_notification',
             ),
           ),
         );
@@ -168,6 +168,7 @@ class NotificationService {
         'fcmToken': token,
         'lastTokenUpdate': FieldValue.serverTimestamp(),
         'platform': Platform.operatingSystem,
+        'lastInactivityNotify': null,
       }, SetOptions(merge: true));
       if (kDebugMode) print("FCM Token Updated: $token");
     }

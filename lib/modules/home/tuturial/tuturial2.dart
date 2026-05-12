@@ -50,48 +50,50 @@ class _Tuturial2State extends State<Tuturial2>
         Scaffold(
           extendBodyBehindAppBar: true,
           backgroundColor: Colors.transparent,
-          body: Column(
-            children: [
-              const SizedBox(height: 120),
-              // 1. Rhythm Scale (Consistent with Screen 1)
-              _buildRhythmScale(),
-
-              const SizedBox(height: 30),
-
-              // 2. Speech Bubble / Tooltip
-              _buildSpeechBubble("Your body has a rhythm..."),
-
-              const SizedBox(height: 30),
-
-              // 3. Central Character
-              Center(
-                child: SlideTransition(
-                  position: _animation,
-                  child: Image.asset(
-                    'assets/images/mini.png',
-                    height: 280,
-                    fit: BoxFit.contain,
+          body: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 40),
+                // 1. Rhythm Scale (Consistent with Screen 1)
+                _buildRhythmScale(),
+            
+                const SizedBox(height: 30),
+            
+                // 2. Speech Bubble / Tooltip
+                _buildSpeechBubble("Your body has a rhythm..."),
+            
+                const SizedBox(height: 30),
+            
+                // 3. Central Character
+                Center(
+                  child: SlideTransition(
+                    position: _animation,
+                    child: Image.asset(
+                      'assets/images/mini.png',
+                      height: 280,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
-              ),
-
-              const Spacer(),
-
-              // 4. Bottom Title
-              const Text(
-                "YOUR RHYTHM",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2.0,
+            
+                const Spacer(),
+            
+                // 4. Bottom Title
+                const Text(
+                  "YOUR RHYTHM",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2.0,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 40),
-              _buildNextButton(),
-              const SizedBox(height: 60),
-            ],
+                const SizedBox(height: 40),
+                _buildNextButton(),
+                const SizedBox(height: 60),
+              ],
+            ),
           ),
         )
       ],

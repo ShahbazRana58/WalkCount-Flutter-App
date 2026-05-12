@@ -17,7 +17,7 @@ class AnalyticsScreen extends StatelessWidget {
 
     return Stack(
       children: [
-        const OnbaordBg(),
+        const OnbaordBg(path: 'assets/images/analytics-bg.png',),
         Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
@@ -28,13 +28,24 @@ class AnalyticsScreen extends StatelessWidget {
             centerTitle: true,
             elevation: 0,
             backgroundColor: Colors.transparent,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios, color: AppColors.textMain),
-              onPressed: () {
+            leading: GestureDetector(
+              onTap: (){
                 final navigationController = Get.find<NavigationController>();
                 navigationController.changeIndex(0); // Switch to home tab
               },
-            ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(0.05)),
+                  ),
+                  child: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textMain, size: 18),
+                ),
+              ),
+            )
           ),
           body: SafeArea(
             child: SingleChildScrollView(
@@ -74,7 +85,7 @@ class AnalyticsScreen extends StatelessWidget {
                   )),
                   const SizedBox(height: 30),
                   _buildActivitySummarySection(controller),
-                  const SizedBox(height: 85),
+                  const SizedBox(height: 100),
                 ],
               ),
             ),

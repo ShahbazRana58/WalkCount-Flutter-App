@@ -24,14 +24,61 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   final String _uid = FirebaseAuth.instance.currentUser?.uid ?? '';
   bool _isPaused = false;
+  bool _showTutorial = false;
+  int _tutorialStep = 0;
 
   @override
   void initState() {
     super.initState();
+    _checkTutorialStatus();
     SharedPreferences.getInstance().then((prefs) {
       setState(() {
         _isPaused = prefs.getBool('is_tracking_paused') ?? false;
       });
+      _resumeTracking();
+    });
+  }
+
+  void _resumeTracking() {
+    if(_isPaused){
+      FlutterForegroundTask.sendDataToTask({
+        'event': 'resume_tracking'
+      });
+      setState(() {
+        _isPaused = false;
+      });
+      // Update SharedPreferences to reflect the resumed state
+      SharedPreferences.getInstance().then((prefs) {
+        prefs.setBool('is_tracking_paused', false);
+      });
+    }
+  }
+
+  Future<void> _checkTutorialStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    bool viewed = prefs.getBool('showcaseviewed') ?? false;
+    if (!viewed) {
+      setState(() {
+        _showTutorial = true;
+      });
+    }
+  }
+
+  void _nextStep() {
+    setState(() {
+      if (_tutorialStep < 3) {
+        _tutorialStep++;
+      } else {
+        _completeTutorial();
+      }
+    });
+  }
+
+  Future<void> _completeTutorial() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('showcaseviewed', true);
+    setState(() {
+      _showTutorial = false;
     });
   }
 
@@ -76,71 +123,189 @@ class _MainPageState extends State<MainPage> {
       child: Scaffold(
         extendBodyBehindAppBar: true,
         backgroundColor: Colors.transparent,
-      body: SafeArea(
-        top: false,
-        child: StreamBuilder<DocumentSnapshot>(
-          // Fetch User Profile to get the daily_goal
-          stream: FirebaseFirestore.instance.collection('users').doc(_uid).snapshots(),
-          builder: (context, userSnapshot) {
-            // Get the goal, defaulting to 6000 if not set in Firestore
-            int userGoal = 6000;
-            String? profileUrl;
-            if (userSnapshot.hasData && userSnapshot.data!.exists) {
-              final userData = userSnapshot.data!.data() as Map<String, dynamic>;
-              userGoal = userData['daily_goal'] ?? 6000;
-              profileUrl = userData['profileUrl'];
-            }
-
-            return StreamBuilder<DocumentSnapshot>(
-              // Fetch Today's Steps
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(_uid)
-                  .collection('steps_history')
-                  .doc(todayDoc)
-                  .snapshots(),
-              builder: (context, stepSnapshot) {
-                int steps = 0;
-                if (stepSnapshot.hasData && stepSnapshot.data!.exists) {
-                  steps = (stepSnapshot.data!.data() as Map<String, dynamic>)['steps'] ?? 0;
+      body: Stack(
+        children: [
+          SafeArea(
+            top: false,
+            child: StreamBuilder<DocumentSnapshot>(
+              // Fetch User Profile to get the daily_goal
+              stream: FirebaseFirestore.instance.collection('users').doc(_uid).snapshots(),
+              builder: (context, userSnapshot) {
+                // Get the goal, defaulting to 6000 if not set in Firestore
+                int userGoal = 6000;
+                String? profileUrl;
+                if (userSnapshot.hasData && userSnapshot.data!.exists) {
+                  final userData = userSnapshot.data!.data() as Map<String, dynamic>;
+                  userGoal = userData['daily_goal'] ?? 6000;
+                  profileUrl = userData['profileUrl'];
                 }
 
-                double distanceKm = (steps * 0.762) / 1000;
-                int walkTimeMin = (steps / 100).round();
+                return StreamBuilder<DocumentSnapshot>(
+                  // Fetch Today's Steps
+                  stream: FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(_uid)
+                      .collection('steps_history')
+                      .doc(todayDoc)
+                      .snapshots(),
+                  builder: (context, stepSnapshot) {
+                    int steps = 0;
+                    if (stepSnapshot.hasData && stepSnapshot.data!.exists) {
+                      steps = (stepSnapshot.data!.data() as Map<String, dynamic>)['steps'] ?? 0;
+                    }
 
-                return SingleChildScrollView(
-                  padding: EdgeInsets.only(
-                      left: 19,
-                      right: 19,
-                      top: MediaQuery.of(context).padding.top + 10,
-                      bottom: 30
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 10),
-                      _buildAppBar(profileUrl, userSnapshot),
-                      _buildConnectivityStatus(), // Refactored internet logic
-                      const SizedBox(height: 10),
-                      _buildWeeklyProgressSection(userGoal),
-                      const SizedBox(height: 10),
-                      _buildRhythmCard(),
-                      const SizedBox(height: 20),
-                      _buildMainStepCard(steps, userGoal), // Pass dynamic goal
-                      const SizedBox(height: 20),
-                      _buildStatsRow(steps, walkTimeMin, distanceKm),
-                      const SizedBox(height: 30),
-                      _buildChallengesSection(),
-                      const SizedBox(height: 70),
-                    ],
-                  ),
+                    double distanceKm = (steps * 0.762) / 1000;
+                    int walkTimeMin = (steps / 100).round();
+
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.only(
+                          left: 19,
+                          right: 19,
+                          top: MediaQuery.of(context).padding.top + 10,
+                          bottom: 30
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 10),
+                          _buildAppBar(profileUrl, userSnapshot),
+                          _buildConnectivityStatus(), // Refactored internet logic
+                          const SizedBox(height: 10),
+                          _buildWeeklyProgressSection(userGoal),
+                          const SizedBox(height: 10),
+                          _buildRhythmCard(steps, userGoal),
+                          const SizedBox(height: 20),
+                          _buildMainStepCard(steps, userGoal), // Pass dynamic goal
+                          const SizedBox(height: 20),
+                          _buildStatsRow(steps, walkTimeMin, distanceKm),
+                          const SizedBox(height: 30),
+                          _buildChallengesSection(),
+                          const SizedBox(height: 100),
+                        ],
+                      ),
+                    );
+                  },
                 );
               },
-            );
-          },
+            ),
+          ),
+          if (_showTutorial) _buildTutorialOverlay(),
+        ],
+      ),
+      ),
+    );
+  }
+
+  Widget _buildTutorialOverlay() {
+    return GestureDetector(
+      onTap: _nextStep,
+      child: Container(
+        width: double.infinity,
+        height: double.infinity,
+        color: Colors.black.withOpacity(0.7), // Dull background color
+        child: Stack(
+          children: [
+            // STEP 0: APP BAR
+            if (_tutorialStep == 0)
+              Positioned(
+                top: MediaQuery.of(context).padding.top + 80,
+                left: 19,
+                right: 19,
+                child: _tutorialCard(
+                  title: "Profile & Streaks",
+                  desc: "Here you can see your current level and daily walking streaks.",
+                  arrowAlign: Alignment.topLeft,
+                ),
+              ),
+
+            // STEP 1: WEEKLY PROGRESS
+            if (_tutorialStep == 1)
+              Positioned(
+                top: MediaQuery.of(context).padding.top + 190,
+                left: 19,
+                right: 19,
+                child: _tutorialCard(
+                  title: "Weekly Consistency",
+                  desc: "Track your progress over the last 7 days. Fire icons turn green when you hit your goal!",
+                  arrowAlign: Alignment.topCenter,
+                ),
+              ),
+
+            // STEP 2: RHYTHM
+            if (_tutorialStep == 2)
+              Positioned(
+                top: MediaQuery.of(context).padding.top + 410,
+                left: 19,
+                right: 19,
+                child: _tutorialCard(
+                  title: "Your Rhythm",
+                  desc: "This visualizer shows your activity pattern. Keep the glow in the green zone!",
+                  arrowAlign: Alignment.topRight,
+                ),
+              ),
+
+            // STEP 3: MAIN STEPS
+            if (_tutorialStep == 3)
+              Positioned(
+                top: MediaQuery.of(context).padding.top + 550,
+                left: 19,
+                right: 19,
+                child: _tutorialCard(
+                  title: "Today's Goal",
+                  desc: "Check your live step count and progress ring. Tap the ring to change your daily goal.",
+                  arrowAlign: Alignment.topRight,
+                ),
+              ),
+
+            // TAP TO CONTINUE INDICATOR
+            Positioned(
+              bottom: 110,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Text(
+                  "Tap anywhere to continue",
+                  style: TextStyle(color: Colors.white, fontSize: 14),
+                ),
+              ),
+            )
+          ],
         ),
       ),
-      ),
+    );
+  }
+
+  Widget _tutorialCard({required String title, required String desc, required Alignment arrowAlign}) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFF15FFAB).withOpacity(0.5), width: 1),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 20, spreadRadius: 5)
+              ]
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(color: Color(0xFF15FFAB), fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                desc,
+                style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -171,7 +336,7 @@ class _MainPageState extends State<MainPage> {
                   radius: 26,
                   backgroundColor: Colors.white.withOpacity(0.1),
                   backgroundImage: profileUrl != null && profileUrl.isNotEmpty
-                      ? NetworkImage(profileUrl)
+                      ? AssetImage(profileUrl)
                       : null,
                   child: profileUrl == null || profileUrl.isEmpty
                       ? const Icon(Icons.person, color: Colors.white54, size: 26)
@@ -291,11 +456,17 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  Widget _buildRhythmCard() {
+  Widget _buildRhythmCard(int steps, int goal) {
     const Color brandTeal = Color(0xFF15FFAB);
     const Color brandBlue = Color(0xFF3B42FF);
     const Color brandRed = Color(0xFFE94235);
     const Color textGrey = Color(0xFF4D4D4D);
+
+    // Calculate step percentage
+    double stepPercentage = goal > 0 ? (steps / goal) : 0.0;
+    
+    // Calculate thumb position based on step percentage
+    double thumbPosition = _calculateThumbPosition(stepPercentage);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 0),
@@ -304,7 +475,7 @@ class _MainPageState extends State<MainPage> {
         children: [
           RichText(
             text: TextSpan(
-              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, height: 1.1),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, height: 1.1),
               children: [
                 TextSpan(text: '${"learning_activity_pattern".tr.split('\n')[0]} ', style: const TextStyle(color: Colors.white)),
                 TextSpan(text: "learning_activity_pattern".tr.split('\n').length > 1 ? "learning_activity_pattern".tr.split('\n')[1] : '', style: const TextStyle(color: textGrey)),
@@ -361,9 +532,9 @@ class _MainPageState extends State<MainPage> {
                 ],
               ),
 
-              // Glowing Thumb (Positioned over the 3rd segment as in SS)
+              // Glowing Thumb (Dynamic positioning based on step percentage)
               Positioned(
-                left: 155,
+                left: thumbPosition,
                 child: Container(
                   height: 34,
                   width: 34,
@@ -382,6 +553,46 @@ class _MainPageState extends State<MainPage> {
         ],
       ),
     );
+  }
+
+  double _calculateThumbPosition(double stepPercentage) {
+    // Debug print to see the actual percentage
+    debugPrint('Step Percentage: $stepPercentage');
+    
+    // Segment boundaries based on the current layout:
+    // Segment 1 (Blue): 32px
+    // Gap: 8px
+    // Segment 2 (Green): ~40px (flex: 2)
+    // Gap: 8px  
+    // Segment 3 (Gradient): ~60px (flex: 3)
+    // Gap: 8px
+    // Segment 4 (Red): 35px
+    
+    double segment1Width = 32;
+    double gapWidth = 8;
+    double segment2Width = 40; // Approximate width for flex: 2
+    double segment3Width = 60; // Approximate width for flex: 3
+    double segment4Width = 35;
+    
+    if (stepPercentage <= 0.60) {
+      // Low segment: position within first two segments
+      // Map 0-60% to positions 0 to (segment1 + gap + segment2)
+      double maxLowPosition = segment1Width + gapWidth + segment2Width;
+      double position = (stepPercentage / 0.60) * maxLowPosition;
+      debugPrint('Low segment position: $position');
+      return position;
+    } else if (stepPercentage <= 1.0) {
+      // Balance segment: position in the middle area (gradient segment)
+      // Map 60-100% to positions after segment 2 to before segment 4
+      double minBalancePosition = segment1Width + gapWidth + segment2Width + gapWidth;
+      double progressInRange = (stepPercentage - 0.60) / 0.40;
+      double position = minBalancePosition + (progressInRange * segment3Width);
+      debugPrint('Balance segment position: $position');
+      return position;
+    } else {
+      double position = 330;
+      return position;
+    }
   }
 
   Widget _buildSegment(double width, Color color, {bool isGradient = false}) {

@@ -4,15 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
-
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/gradient_wrapper.dart';
 import '../../widgets/onbaord_bg.dart';
 import '../home/navigation_controller.dart';
 import 'history_controller.dart';
 
 class HistoryScreen extends StatelessWidget {
-  const HistoryScreen({super.key});
+  final bool? isFromSettings;
+  const HistoryScreen({super.key, this.isFromSettings = false});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +19,7 @@ class HistoryScreen extends StatelessWidget {
     final user = FirebaseAuth.instance.currentUser;
     return Stack(
       children: [
-        const OnbaordBg(),
+        const OnbaordBg(path: 'assets/images/analytics-bg.png',),
         Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
@@ -28,12 +27,28 @@ class HistoryScreen extends StatelessWidget {
             elevation: 0,
             toolbarHeight: 80,
             centerTitle: true,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios, color: AppColors.textMain),
-              onPressed: () {
-                final navigationController = Get.find<NavigationController>();
-                navigationController.changeIndex(0); // Switch to home tab
+            leading: GestureDetector(
+              onTap: (){
+                final isFromSettings = this.isFromSettings ?? false;
+                if(isFromSettings){
+                  Get.back();
+                }else{
+                  final navigationController = Get.find<NavigationController>();
+                  navigationController.changeIndex(0); // Switch to home tab
+                }
               },
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(0.05)),
+                  ),
+                  child: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textMain, size: 18),
+                ),
+              ),
             ),
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -59,7 +74,7 @@ class HistoryScreen extends StatelessWidget {
               }
 
               return Obx(() => SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 30),
+                padding: const EdgeInsets.symmetric(horizontal: 25),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -68,7 +83,7 @@ class HistoryScreen extends StatelessWidget {
                     _buildDynamicDropdowns(controller),
                     const SizedBox(height: 20),
                     _buildInsightCard(controller),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 10),
                     _buildMainStats(controller),
                     const SizedBox(height: 30),
                     Text(
@@ -84,7 +99,7 @@ class HistoryScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 15),
                     _buildDailyLog(controller),
-                    const SizedBox(height: 80),
+                    const SizedBox(height: 100),
                   ],
                 ),
               ));
@@ -319,24 +334,57 @@ class HistoryScreen extends StatelessWidget {
     String tabLabel = controller.selectedTab.value == "Week" ? "week".tr : "month".tr;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 10), // Increased padding for SS look
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F3F1),
-        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFF1A1A24), // Darker background from SS
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.05)), // Subtle border
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start, // Align icon to top
         children: [
-          const CircleAvatar(backgroundColor: Color(0xFF4A6767), child: Icon(Icons.auto_awesome, color: Colors.white, size: 18)),
-          const SizedBox(width: 15),
+          // Updated Circle Icon to match SS color and glow
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: const Color(0xFF6E6B8F), // Muted purple from SS
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF6E6B8F).withOpacity(0.3),
+                  blurRadius: 15,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: const Icon(Icons.auto_awesome, color: Colors.white, size: 22),
+          ),
+          const SizedBox(width: 20),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(height: 4), // Align text better with icon center
                 Text(
                   "insight_label".trParams({'tab': tabLabel.toUpperCase()}),
-                  style: const TextStyle(color: Color(0xFF4A6767), fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800, // Bold label
+                    letterSpacing: 0.5,
+                  ),
                 ),
-                Text(insightText, style: const TextStyle(color: Colors.black87, fontSize: 13, height: 1.4)),
+                const SizedBox(height: 12),
+                Text(
+                  insightText,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.8), // Slightly dimmed white
+                    fontSize: 16, // Larger font size for the insight
+                    height: 1.5,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ],
             ),
           )
@@ -392,29 +440,126 @@ class HistoryScreen extends StatelessWidget {
   Widget _buildMainStats(HistoryController controller) {
     String currentTab = controller.selectedTab.value == "Week" ? "week".tr : "month".tr;
     String title = "total_label".trParams({'tab': currentTab.toUpperCase()});
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A1A24), // Matching the dark card theme
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. Label
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 2. Main Total
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                NumberFormat('#,###').format(controller.totalSteps.value),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 48, // Larger font size for prominence
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                "steps".tr,
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.5),
+                  fontSize: 20,
+                ),
+              ),
+            ],
+          ),
+
+          // 3. Subtle Divider
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Divider(color: Colors.white.withOpacity(0.1), thickness: 1),
+          ),
+
+          // 4. Sub Stats Row
+          Row(
+            children: [
+              Expanded(
+                child: _statTile(
+                  "stat_average".tr.toUpperCase(),
+                  "per_day".trParams({'steps': NumberFormat('#,###').format(controller.averageSteps.value.toInt())}),
+                ),
+              ),
+              Expanded(
+                child: _statTile(
+                  "stat_consistent".tr.toUpperCase(),
+                  "${controller.activeDaysCount.value}/${controller.historyData.length}",
+                ),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+// Updated statTile to match the specific typography of the reference image
+  Widget _statTile(String label, String value) {
+    // Parsing the value to separate the number from the suffix (e.g., "1,501" and "/day")
+    // This assumes 'per_day' string contains a slash or space.
+    List<String> parts = value.split(' ');
+    String mainValue = parts[0];
+    String suffix = parts.length > 1 ? parts[1] : "";
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 5),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(NumberFormat('#,###').format(controller.totalSteps.value),
-                style: const TextStyle(color: AppColors.textMain, fontSize: 32, fontWeight: FontWeight.bold)),
-            const SizedBox(width: 8),
-            Text("steps".tr, style: const TextStyle(color: AppColors.textSecondary, fontSize: 16)),
+            Text(
+              mainValue,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (suffix.isNotEmpty) ...[
+              const SizedBox(width: 4),
+              Text(
+                suffix,
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.4),
+                  fontSize: 16,
+                ),
+              ),
+            ],
           ],
         ),
-        const SizedBox(height: 25),
-        Row(
-          children: [
-            _statTile("stat_average".tr, "per_day".trParams({'steps': '${controller.averageSteps.value.toInt()}'})),
-            const SizedBox(width: 50),
-            _statTile("stat_consistent".tr, "${controller.activeDaysCount.value} / ${controller.historyData.length}"),
-          ],
-        )
       ],
     );
   }
@@ -424,45 +569,146 @@ class HistoryScreen extends StatelessWidget {
       return _buildShimmerDensityView(controller.selectedTab.value == "Week");
     }
 
-    if (controller.selectedTab.value == "Week") {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: List.generate(7, (i) {
-          int steps = controller.historyData.length > i ? controller.historyData[i] : 0;
-          String dayLabel = "";
+    // Define your daily goal here (replace with controller.goal.value if available)
+    int dailyGoal = controller.dailyGoal.value;
 
-          if (controller.firstDayOfSelectedWeek.value != null) {
-            DateTime actualDay = controller.firstDayOfSelectedWeek.value!.add(Duration(days: i));
-            // Apply single first letter short day label dynamically
-            dayLabel = DateFormat('EEE').format(actualDay).substring(0, 1);
-          } else {
-            final weekDays = ["M", "T", "W", "T", "F", "S", "S"];
-            dayLabel = weekDays[i];
-          }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (controller.selectedTab.value == "Week")
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(7, (i) {
+              int steps = controller.historyData.length > i ? controller.historyData[i] : 0;
 
-          return Column(
-            children: [
-              Text(dayLabel, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
-              const SizedBox(height: 8),
-              _densityCircle(steps, isSmall: false),
-            ],
-          );
-        }),
-      );
-    } else {
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 10, crossAxisSpacing: 10),
-        itemCount: controller.historyData.length,
-        itemBuilder: (context, index) => _densityCircle(
-          controller.historyData[index],
-          label: (index + 1).toString(),
-          isMonthView: true,
-          controller: controller,
+              // Logic to determine date status
+              DateTime now = DateTime.now();
+              DateTime dayDate = controller.firstDayOfSelectedWeek.value?.add(Duration(days: i)) ??
+                  now.subtract(Duration(days: now.weekday - 1 - i));
+
+              bool isToday = dayDate.year == now.year && dayDate.month == now.month && dayDate.day == now.day;
+              bool isFuture = dayDate.isAfter(now) && !isToday;
+              bool goalMet = steps >= dailyGoal;
+
+              String dayLabel = DateFormat('EEE').format(dayDate).substring(0, 1);
+
+              return Column(
+                children: [
+                  Text(
+                      dayLabel,
+                      style: TextStyle(
+                          color: isToday ? const Color(0xFF00FFA3) : Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold
+                      )
+                  ),
+                  const SizedBox(height: 16),
+                  _buildActivityNode(
+                    steps: steps,
+                    isToday: isToday,
+                    isFuture: isFuture,
+                    goalMet: goalMet,
+                    dailyGoal: dailyGoal,
+                  ),
+                ],
+              );
+            }),
+          )
+        else
+        // Month view would use the same node logic in a GridView
+          GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 7,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12
+              ),
+              itemCount: controller.historyData.length,
+              itemBuilder: (context, index) {
+                // Calculate date for the current day in month
+                DateTime now = DateTime.now();
+                DateTime dayDate = DateTime(controller.selectedYear.value, controller.selectedMonth.value, index + 1);
+                
+                int steps = controller.historyData.length > index ? controller.historyData[index] : 0;
+                
+                // Logic to determine date status
+                bool isToday = dayDate.year == now.year && dayDate.month == now.month && dayDate.day == now.day;
+                bool isFuture = dayDate.isAfter(now) && !isToday;
+                bool goalMet = steps >= dailyGoal;
+
+                return _buildActivityNode(
+                  steps: steps,
+                  isToday: isToday,
+                  isFuture: isFuture,
+                  goalMet: goalMet,
+                  dailyGoal: dailyGoal,
+                );
+              }
+          ),
+      ],
+    );
+  }
+
+  Widget _buildActivityNode({
+    required int steps,
+    required bool isToday,
+    required bool isFuture,
+    required bool goalMet,
+    int dailyGoal = 3000,
+  }) {
+    // Colors from SS
+    const Color primaryGreen = Color(0xFF147E5A); // Background green
+    const Color neonGreen = Color(0xFF00FFA3);    // Fire icon/Progress green
+    const Color missedRed = Color(0xFFFF4D4D);    // Red for missed goal
+    const Color emptyBorder = Color(0xFF2A2A2A);  // Future circle color
+
+    if (isFuture) {
+      return Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: emptyBorder, width: 2),
         ),
       );
     }
+
+    if (isToday) {
+      // Calculate dynamic progress based on actual steps
+      double progress = dailyGoal > 0 ? (steps / dailyGoal).clamp(0.0, 1.0) : 0.0;
+      
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            width: 44,
+            height: 44,
+            child: CircularProgressIndicator(
+              value: progress, // Dynamic progress based on actual steps
+              strokeWidth: 3,
+              backgroundColor: Colors.white.withOpacity(0.1),
+              valueColor: const AlwaysStoppedAnimation<Color>(neonGreen),
+            ),
+          ),
+          const Icon(Icons.local_fire_department, color: Colors.white, size: 24),
+        ],
+      );
+    }
+
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: const BoxDecoration(
+        color: primaryGreen,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(
+        Icons.local_fire_department,
+        color: goalMet ? neonGreen : missedRed,
+        size: 24,
+      ),
+    );
   }
 
   Widget _buildShimmerDensityView(bool isWeek) {
@@ -678,17 +924,6 @@ class HistoryScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(8)),
       child: Text(statusKey.tr, style: TextStyle(color: textColor, fontSize: 10, fontWeight: FontWeight.bold)),
-    );
-  }
-
-  Widget _statTile(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 5),
-        Text(value, style: const TextStyle(color: AppColors.textMain, fontSize: 18, fontWeight: FontWeight.bold)),
-      ],
     );
   }
 }

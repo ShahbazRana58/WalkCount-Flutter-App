@@ -5,6 +5,7 @@ import 'package:walkcount/widgets/snackbar.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/gradient_wrapper.dart';
+import '../../widgets/onbaord_bg.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -91,38 +92,41 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return GradientWrapper(
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: Colors.transparent,
-        body: Stack(
-          children: [
-            SafeArea(
-              top: false,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                    left: 24,
-                    right: 24,
-                    top: MediaQuery.of(context).padding.top + 10,
-                    bottom: 30
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 60),
-                    _buildHeader(),
-                    const SizedBox(height: 40),
-                    _buildPasswordCard(),
-                    const SizedBox(height: 30),
-                    _buildUpdateButton(),
-                  ],
+    return Stack(
+      children: [
+        const OnbaordBg(path: 'assets/images/analytics-bg.png',),
+        Scaffold(
+          extendBodyBehindAppBar: true,
+          backgroundColor: Colors.transparent,
+          body: Stack(
+            children: [
+              SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                      left: 24,
+                      right: 24,
+                      top: MediaQuery.of(context).padding.top + 10,
+                      bottom: 30
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 60),
+                      _buildHeader(),
+                      const SizedBox(height: 40),
+                      _buildPasswordCard(),
+                      const SizedBox(height: 30),
+                      _buildUpdateButton(),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            _buildBackButton(context),
-          ],
-        ),
-      ),
+              _buildBackButton(context),
+            ],
+          ),
+        )
+      ],
     );
   }
 
@@ -154,8 +158,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: AppColors.textSecondary.withOpacity(0.1),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,8 +367,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       child: ElevatedButton(
         onPressed: _isLoading ? null : _updatePassword,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFB4E6D8),
-          foregroundColor: const Color(0xFF2D4A43),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           elevation: 0,
         ),

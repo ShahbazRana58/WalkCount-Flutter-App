@@ -26,7 +26,7 @@ android {
         applicationId = "com.dkw.walkcount"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 26
         targetSdk =  35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -38,8 +38,8 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             // Kotlin DSL requires '=' for assignments
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
+            isShrinkResources = false
 
             // Kotlin DSL requires parentheses and double quotes
             proguardFiles(

@@ -1,16 +1,17 @@
 import 'dart:ui';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/gradient_wrapper.dart';
 import '../../core/services/foreground_service_manager.dart';
+import '../../widgets/onbaord_bg.dart';
 import '../auth/login.dart';
+import '../history/history_screen.dart';
 import 'change_password.dart';
 import 'manage_profile.dart';
+import 'privacy_terms_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -59,159 +60,227 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return GradientWrapper(
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+    return Stack(
+      children: [
+        const OnbaordBg(path: 'assets/images/analytics-bg.png',),
+        Scaffold(
+          extendBodyBehindAppBar: true,
           backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: AppColors.textMain),
-            onPressed: () {
-              Get.back();
-            },
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(0.05)),
+                  ),
+                  child: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textMain, size: 18),
+                ),
+              ),
+            ),
           ),
-        ),
-        body: SafeArea(
-          top: false,
-          child: StreamBuilder<DocumentSnapshot>(
-              stream: FirebaseFirestore.instance.collection('users').doc(user?.uid).snapshots(),
-              builder: (context, snapshot) {
-                String currentGoal = "6,000";
-                if (snapshot.hasData && snapshot.data!.exists) {
-                  currentGoal = (snapshot.data!.data() as Map<String, dynamic>)['daily_goal']?.toString() ?? "6,000";
+          body: SafeArea(
+            top: false,
+            child: StreamBuilder<DocumentSnapshot>(
+                stream: FirebaseFirestore.instance.collection('users').doc(user?.uid).snapshots(),
+                builder: (context, snapshot) {
+                  String currentGoal = "6,000";
+                  if (snapshot.hasData && snapshot.data!.exists) {
+                    currentGoal = (snapshot.data!.data() as Map<String, dynamic>)['daily_goal']?.toString() ?? "6,000";
+                  }
+
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.only(
+                        left: 24, right: 24,
+                        top: MediaQuery.of(context).padding.top,
+                        bottom: 30
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeader(),
+                        const SizedBox(height: 30),
+
+                        _buildSectionTitle("settings_section_personal".tr.toUpperCase()),
+                        _buildSettingsGroup([
+                          _buildMenuRow(Icons.person_outline, "menu_manage_profile".tr, null,
+                              onTap: () => Get.to(() => const ManageProfileScreen())),
+                          if (isEmailProvider)
+                            _buildMenuRow(Icons.lock_outline, "menu_change_password".tr, null,
+                                onTap: () => Get.to(() => const ChangePasswordScreen())),
+                        ]),
+
+                        const SizedBox(height: 30),
+                        _buildSectionTitle("settings_section_preferences".tr.toUpperCase()),
+                        _buildSettingsGroup([
+                          _buildMenuRow(Icons.history, "History".tr, null,
+                              onTap: () => Get.to(() => const HistoryScreen(isFromSettings: true,))),
+                          _buildMenuRow(Icons.ads_click_rounded, "menu_daily_goal".tr, currentGoal,
+                              onTap: () => _showGoalDialog(context, double.parse(currentGoal.replaceAll(',', '')))),
+                          _buildMenuRow(Icons.language, "menu_language".tr, _getCurrentLanguageName(),
+                              onTap: () => _showLanguageDialog(context)),
+                        ]),
+
+                        const SizedBox(height: 30),
+                        _buildSectionTitle("settings_section_account".tr.toUpperCase()),
+                        _buildSettingsGroup([
+                          _buildMenuRow(Icons.privacy_tip_outlined, "Privacy & Terms", null,
+                              onTap: () => Get.to(() => const PrivacyTermsPage())),
+                          _buildMenuRow(Icons.logout_rounded, "menu_logout".tr, null,
+                              onTap: () => _showLogoutDialog(context)),
+                        ]),
+                      ],
+                    ),
+                  );
                 }
-
-                return SingleChildScrollView(
-                  padding: EdgeInsets.only(
-                      left: 24, right: 24,
-                      top: MediaQuery.of(context).padding.top,
-                      bottom: 30
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeader(),
-                      const SizedBox(height: 30),
-
-                      _buildSectionTitle("settings_section_personal".tr.toUpperCase()),
-                      _buildSettingsGroup([
-                        _buildMenuRow(Icons.person_outline, "menu_manage_profile".tr, null,
-                            onTap: () => Get.to(() => const ManageProfileScreen())),
-                        if (isEmailProvider)
-                          _buildMenuRow(Icons.lock_outline, "menu_change_password".tr, null,
-                              onTap: () => Get.to(() => const ChangePasswordScreen())),
-                      ]),
-
-                      const SizedBox(height: 30),
-                      _buildSectionTitle("settings_section_preferences".tr.toUpperCase()),
-                      _buildSettingsGroup([
-                        _buildMenuRow(Icons.ads_click_rounded, "menu_daily_goal".tr, currentGoal,
-                            onTap: () => _showGoalDialog(context, double.parse(currentGoal.replaceAll(',', '')))),
-                        _buildMenuRow(Icons.language, "menu_language".tr, _getCurrentLanguageName(),
-                            onTap: () => _showLanguageDialog(context)),
-                      ]),
-
-                      const SizedBox(height: 30),
-                      _buildSectionTitle("settings_section_account".tr.toUpperCase()),
-                      _buildSettingsGroup([
-                        _buildMenuRow(Icons.logout_rounded, "menu_logout".tr, null,
-                            onTap: () => _showLogoutDialog(context)),
-                      ]),
-                    ],
-                  ),
-                );
-              }
+            ),
           ),
-        ),
-      ),
+        )
+      ],
     );
   }
 
   void _showLogoutDialog(BuildContext context) {
-    showDialog(
+    showGeneralDialog(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accentPink.withOpacity(0.1),
-                ),
-                child: Icon(
-                  Icons.logout_rounded,
-                  size: 32,
-                  color: AppColors.accentPink,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                "logout_dialog_title".tr,
-                style: const TextStyle(
-                  color: AppColors.textMain,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                "logout_dialog_message".tr,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => Get.back(),
-                      style: TextButton.styleFrom(
-                        backgroundColor: AppColors.surface,
-                        foregroundColor: AppColors.textSecondary,
-                        side: BorderSide(color: AppColors.textSecondary.withOpacity(0.3)),
-                        minimumSize: const Size(double.infinity, 50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+      barrierDismissible: true,
+      barrierLabel: '',
+      barrierColor: Colors.black54, // Dim the background
+      pageBuilder: (context, anim1, anim2) => const SizedBox(),
+      transitionBuilder: (context, anim1, anim2, child) {
+        return Transform.scale(
+          scale: anim1.value,
+          child: Opacity(
+            opacity: anim1.value,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15), // Glass blur
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1A1A24).withOpacity(0.7), // Semi-transparent dark
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1), // Subtle "glass" edge
                         ),
                       ),
-                      child: Text("btn_cancel".tr),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        Get.back();
-                        await _performLogout();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.accentPink,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(double.infinity, 50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                      child: Material(
+                        color: Colors.transparent, // Required for text/icons inside Dialog
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Logout Icon Container (Updated to purple/glow style)
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: const Color(0xFF6E6B8F).withOpacity(0.2),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF6E6B8F).withOpacity(0.2),
+                                    blurRadius: 15,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.logout_rounded,
+                                size: 32,
+                                color: Color(0xFF7C83FD), // Reference color from login screen
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              "logout_dialog_title".tr,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              "logout_dialog_message".tr,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.7),
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                            Row(
+                              children: [
+                                // Cancel Button (Transparent)
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () => Get.back(),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      minimumSize: const Size(double.infinity, 50),
+                                      side: BorderSide(color: Colors.white.withOpacity(0.1)),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(25),
+                                      ),
+                                    ),
+                                    child: Text("btn_cancel".tr),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                // Logout Button (Glow/Solid)
+                                Expanded(
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(0xFF7C83FD).withOpacity(0.3),
+                                          blurRadius: 15,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                    ),
+                                    child: ElevatedButton(
+                                      onPressed: () async {
+                                        Get.back();
+                                        await _performLogout();
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.white,
+                                        foregroundColor: Colors.black,
+                                        minimumSize: const Size(double.infinity, 50),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(25),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        "menu_logout".tr,
+                                        style: const TextStyle(fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                      child: Text("menu_logout".tr),
                     ),
                   ),
-                ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -233,7 +302,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => Dialog(
-          backgroundColor: AppColors.surface,
+          backgroundColor: AppColors.surface.withOpacity(0.9),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -503,8 +572,12 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _buildSettingsGroup(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: AppColors.textSecondary.withOpacity(0.1),
+          width: 1,
+        ),
       ),
       child: Column(
         children: children,

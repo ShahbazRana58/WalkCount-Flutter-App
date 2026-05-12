@@ -288,6 +288,14 @@ class AppTranslations extends Translations {
       'error': 'Error',
       'language_change_error': 'Failed to change language. Please try again.',
       "walk_phase_desc": "Maintaining a steady pace for optimal heart health. 12 minutes completed.",
+      
+      // Challenge completion/failure states
+      'completed': 'Completed',
+      'failed': 'Failed',
+      'challenge_completed': 'Challenge Completed!',
+      'challenge_failed': 'Challenge Failed',
+      'restart_challenge': 'Restart Challenge',
+      'challenge_reset': 'Challenge reset successfully',
     },
     'de_DE': {
       'app_name': 'WalkCount',
@@ -574,6 +582,14 @@ class AppTranslations extends Translations {
       "walk_phase_desc": "Gleichmäßiges Tempo für optimale Herzgesundheit beibehalten. 12 Minuten abgeschlossen.",
       'error': 'Fehler',
       'language_change_error': 'Sprache konnte nicht geändert werden. Bitte versuchen Sie es erneut.',
+      
+      // Challenge completion/failure states
+      'completed': 'Abgeschlossen',
+      'failed': 'Fehlgeschlagen',
+      'challenge_completed': 'Herausforderung abgeschlossen!',
+      'challenge_failed': 'Herausforderung fehlgeschlagen',
+      'restart_challenge': 'Herausforderung neu starten',
+      'challenge_reset': 'Herausforderung erfolgreich zurückgesetzt',
     },
     'fr_FR': {
       'app_name': 'WalkCount',
@@ -860,6 +876,14 @@ class AppTranslations extends Translations {
       "walk_phase_desc": "Maintenir un rythme régulier pour une santé cardiaque optimale. 12 minutes complétées.",
       'error': 'Erreur',
       'language_change_error': 'Échec du changement de langue. Veuillez réessayer.',
+      
+      // Challenge completion/failure states
+      'completed': 'Terminé',
+      'failed': 'Échec',
+      'challenge_completed': 'Défi terminé!',
+      'challenge_failed': 'Défi échoué',
+      'restart_challenge': 'Recommencer le défi',
+      'challenge_reset': 'Défi réinitialisé avec succès',
     }
   };
 }

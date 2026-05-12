@@ -50,49 +50,51 @@ class _Tuturial5State extends State<Tuturial5>
         Scaffold(
           extendBodyBehindAppBar: true,
           backgroundColor: Colors.transparent,
-          body: Column(
-            children: [
-              const SizedBox(height: 120),
-              // 1. High Rhythm Scale (Cleaned up labels, thumb on Red)
-              _buildHighRhythmScale(),
+          body: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 40),
+                // 1. High Rhythm Scale (Cleaned up labels, thumb on Red)
+                _buildHighRhythmScale(),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              // 2. Updated Speech Bubble text
-              _buildSpeechBubble(
-                "Your rhythm becomes high when you\nmove more than your daily goal...",
-              ),
+                // 2. Updated Speech Bubble text
+                _buildSpeechBubble(
+                  "Your rhythm becomes high when you\nmove more than your daily goal...",
+                ),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              // 3. Central Character
-              Center(
-                child: SlideTransition(
-                  position: _animation,
-                  child: Image.asset(
-                    'assets/images/mini.png',
-                    height: 280,
-                    fit: BoxFit.contain,
+                // 3. Central Character
+                Center(
+                  child: SlideTransition(
+                    position: _animation,
+                    child: Image.asset(
+                      'assets/images/mini.png',
+                      height: 280,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
-              ),
 
-              const Spacer(),
+                const Spacer(),
 
-              // 4. New Bottom Title
-              const Text(
-                "High RHYTHM",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+                // 4. New Bottom Title
+                const Text(
+                  "High RHYTHM",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 40),
-              _buildNextButton(),
-              const SizedBox(height: 60),
-            ],
+                const SizedBox(height: 40),
+                _buildNextButton(),
+                const SizedBox(height: 60),
+              ],
+            ),
           ),
         )
       ],

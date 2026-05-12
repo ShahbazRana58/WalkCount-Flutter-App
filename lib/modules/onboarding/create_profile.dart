@@ -20,6 +20,10 @@ class _CreateProfileState extends State<CreateProfile> {
   bool _isLoading = false;
   String? _selectedGender = 'Male';
   String? _selectedLanguage;
+  
+  // Unit selection
+  String _selectedHeightUnit = 'CM';
+  String _selectedWeightUnit = 'KG';
 
   // Stats Controllers
   final _heightController = TextEditingController();
@@ -166,20 +170,21 @@ class _CreateProfileState extends State<CreateProfile> {
 
                     const SizedBox(height: 30),
                     const Text("Physical Stats", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+                    const Text("Tap the unit to change (KG,LB,CM,FT)", style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w400)),
                     const SizedBox(height: 15),
 
                     // Stats Row
                     Row(
                       children: [
-                        _buildStatField("Height (CM)", _heightController),
+                        _buildHeightField(),
                         const SizedBox(width: 15),
-                        _buildStatField("Weight (KG)", _weightController),
+                        _buildWeightField(),
                         const SizedBox(width: 15),
                         _buildStatField("Age", _ageController),
                       ],
                     ),
 
-                    const SizedBox(height: 80),
+                    const SizedBox(height: 60),
 
                     // Buttons
                     Padding(
@@ -189,7 +194,19 @@ class _CreateProfileState extends State<CreateProfile> {
                     const SizedBox(height: 15),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                      child: _buildSecondaryButton("Skip Tutorial", _isLoading ? (){} : () => Get.to(RootNavigationPage())),
+                      child: _buildSecondaryButton("Skip Tutorial", _isLoading ? (){} : () async{
+                        final user = FirebaseAuth.instance.currentUser;
+                        if(user != null){
+                          await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
+                            'setupComplete': true,
+                          });
+                          final prefs = await SharedPreferences.getInstance();
+                          await prefs.setBool('setupComplete', true);
+                          Get.offAll(RootNavigationPage());
+                        } else {
+                          Get.offAll(RootNavigationPage());
+                        }
+                      }),
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -297,6 +314,104 @@ class _CreateProfileState extends State<CreateProfile> {
             Image.asset(asset, height: 50),
             const SizedBox(height: 8),
             Text(label, style: TextStyle(color: isSelected ? Colors.white : Colors.white54, fontSize: 13)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeightField() {
+    return Expanded(
+      child: _buildGlassContainer(
+        height: 80,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Height label with unit selector
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text("Height", style: const TextStyle(color: Colors.white, fontSize: 11)),
+                const SizedBox(width: 4),
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedHeightUnit = _selectedHeightUnit == 'CM' ? 'FT' : 'CM';
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white.withOpacity(0.2)),
+                    ),
+                    child: Text(
+                      _selectedHeightUnit,
+                      style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            TextField(
+              controller: _heightController,
+              textAlign: TextAlign.center,
+              cursorColor: Colors.white,
+              cursorHeight: 20,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(color: Colors.white, fontSize: 18),
+              decoration: const InputDecoration(border: InputBorder.none, isDense: true),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWeightField() {
+    return Expanded(
+      child: _buildGlassContainer(
+        height: 80,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Weight label with unit selector
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text("Weight", style: const TextStyle(color: Colors.white, fontSize: 11)),
+                const SizedBox(width: 4),
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedWeightUnit = _selectedWeightUnit == 'KG' ? 'LB' : 'KG';
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white.withOpacity(0.2)),
+                    ),
+                    child: Text(
+                      _selectedWeightUnit,
+                      style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            TextField(
+              controller: _weightController,
+              textAlign: TextAlign.center,
+              cursorColor: Colors.white,
+              cursorHeight: 20,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(color: Colors.white, fontSize: 18),
+              decoration: const InputDecoration(border: InputBorder.none, isDense: true),
+            ),
           ],
         ),
       ),

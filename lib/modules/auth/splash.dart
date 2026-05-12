@@ -4,11 +4,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:walkcount/modules/auth/login.dart';
+import 'package:walkcount/modules/auth/splash_with_buttons.dart';
 import 'package:walkcount/modules/home/root_navigation.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/gradient_wrapper.dart';
+import '../../widgets/onbaord_bg.dart';
 import '../onboarding/welcome.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -101,7 +101,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     // 2. If no user is logged in, send directly to Login
     if (user == null) {
-      Get.offAll(() => const LoginScreen());
+      Get.offAll(() => const SplashWithButtons());
       return; // Stop execution here
     }
 
@@ -121,7 +121,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         // Check for deleted account status
         if (userData['isDeleted'] ?? false) {
           await FirebaseAuth.instance.signOut();
-          Get.offAll(() => const LoginScreen());
+          Get.offAll(() => const SplashWithButtons());
           return;
         }
         await updateLastLoginTime();
@@ -147,7 +147,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         Get.offAll(() => RootNavigationPage());
       } else {
         // On other errors, safest bet is usually the Login screen
-        Get.offAll(() => const LoginScreen());
+        Get.offAll(() => const SplashWithButtons());
       }
     }
   }
@@ -160,64 +160,63 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    return GradientWrapper(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Center(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Logo Placeholder - Using a Neon Circle with Icon
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primaryNeon.withOpacity(0.3),
-                      blurRadius: 40,
-                      spreadRadius: 5,
+    return Stack(
+      children: [
+        const OnbaordBg(),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Center(
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Logo - Using the custom logo.png with Neon effect
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryNeon.withOpacity(0.3),
+                          blurRadius: 40,
+                          spreadRadius: 5,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.directions_run_rounded,
-                  size: 80,
-                  color: AppColors.primaryNeon,
-                ),
-              ),
-              const SizedBox(height: 24),
-              // App Name with Gradient/Neon Style
-              ShaderMask(
-                shaderCallback: (bounds) => AppColors.primaryGradient.createShader(bounds),
-                child: const Text(
-                  "WalkCount",
-                  style: TextStyle(
-                    fontSize: 42,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    letterSpacing: 1.5,
+                    child: Image.asset(
+                      'assets/images/logoo.png',
+                      width: 170,
+                    ),
                   ),
-                ),
+                  Center(
+                    child: const Text(
+                      "Step Count",
+                      style: TextStyle(
+                        fontSize: 42,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    "Move to the Rhythm",
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 14,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  const CircularProgressIndicator(color: AppColors.primaryNeon,)
+                ],
               ),
-              const SizedBox(height: 10),
-              const Text(
-                "Move to the Rhythm",
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
-                  letterSpacing: 2,
-                ),
-              ),
-              const SizedBox(height: 30),
-              const CircularProgressIndicator(color: AppColors.primaryNeon,)
-            ],
+            ),
           ),
-        ),
-      ),
-      ),
+        )
+      ],
     );
   }
 }

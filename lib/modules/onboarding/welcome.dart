@@ -1,6 +1,9 @@
 import 'dart:ui';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../widgets/onbaord_bg.dart';
 import '../home/root_navigation.dart';
 import 'name_screen.dart';
@@ -114,7 +117,19 @@ class _WelcomeState extends State<Welcome>
                           width: double.infinity,
                           height: 55,
                           child: OutlinedButton(
-                            onPressed: () => Get.offAll(RootNavigationPage()),
+                            onPressed: () async {
+                              final user = FirebaseAuth.instance.currentUser;
+                              if(user != null){
+                                await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
+                                  'setupComplete': true,
+                                });
+                                final prefs = await SharedPreferences.getInstance();
+                                await prefs.setBool('setupComplete', true);
+                                Get.offAll(RootNavigationPage());
+                              } else {
+                                Get.offAll(RootNavigationPage());
+                              }
+                            },
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(color: Colors.white.withOpacity(0.2)),
                               shape: RoundedRectangleBorder(

@@ -2,11 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-import '../../core/theme/app_colors.dart';
-import '../../widgets/button.dart';
+import 'package:walkcount/widgets/onbaord_bg.dart';
 import '../../widgets/snackbar.dart';
-import '../../widgets/text_field.dart';
+import '../settings/privacy_terms_page.dart';
 import 'login.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -135,124 +133,210 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-          backgroundColor: AppColors.background,
-          body: Stack(
-            children: [
-              SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 30),
+        backgroundColor: Colors.transparent, // Deep dark base
+        body: Stack(
+          children: [
+            const OnbaordBg(),
+            SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 65),
-                    const Text("WalkCount",
-                        style: TextStyle(color: AppColors.primaryNeon, fontSize: 24, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 10),
-                    Text("begin_your".tr, style: TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.bold)),
-                    Text("journey".tr, style: TextStyle(color: Color(0xFF7C83FD), fontSize: 38, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 10),
-                    Text("create_digital_aura".tr, style: TextStyle(color: AppColors.textSecondary, fontSize: 10, letterSpacing: 1.2)),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 40),
 
-                    VibeTextField(label: "full_name".tr, hint: "name_hint".tr, icon: Icons.person_outline, controller: _nameController),
-                    const SizedBox(height: 20),
-                    VibeTextField(label: "email_label".tr, hint: "email_hint".tr, icon: Icons.email_outlined, controller: _emailController),
-                    const SizedBox(height: 20),
-                    VibeTextField(label: "password_label".tr, hint: "password_hint".tr, icon: Icons.lock_outline, isPassword: true, controller: _passwordController),
-
-                    const SizedBox(height: 30),
-                    VibeButton(
-                        text: _busy ? "creating_aura".tr : "create_aura".tr,
-                        onPressed: _busy ? (){} : () {
-                      _handleSignUp();
-                    }),
-                    const SizedBox(height: 20),
-
+                    // 2. Logo and App Name
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text("already_have_aura".tr, style: TextStyle(color: Colors.white70)),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Text("vibe_in_signup".tr,
-                              style: TextStyle(color: Colors.pinkAccent, fontWeight: FontWeight.bold)),
+                        Image.asset(
+                          'assets/images/logoo.png',
+                          width: 100,
                         ),
                       ],
                     ),
+
+                    const SizedBox(height: 20),
+
+                    // 3. Header Text
+                    const Text(
+                      "Create Your Rhythm",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      "Start building healthier daily movement\nhabits with Mini.",
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.7),
+                        fontSize: 16,
+                        height: 1.4,
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // 4. Input Fields
+                    _buildFieldLabel("Full Name"),
+                    _buildSSTextField(
+                      controller: _nameController,
+                      hint: "Name",
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    _buildFieldLabel("Email Identifier"),
+                    _buildSSTextField(
+                      controller: _emailController,
+                      hint: "Email",
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    _buildFieldLabel("Secret Key"),
+                    _buildSSTextField(
+                      controller: _passwordController,
+                      hint: "............",
+                      isPassword: true,
+                    ),
+
                     const SizedBox(height: 30),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: TextSpan(
-                          style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 11,
-                              height: 1.5,
-                              letterSpacing: 0.5
+
+                    // 5. Action Buttons
+                    // Primary Glow Button
+                    Container(
+                      decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.white.withOpacity(0.15),
+                            blurRadius: 25,
+                            spreadRadius: 2,
                           ),
-                          children: [
-                            TextSpan(text: "signup_agreement".tr, style: TextStyle(fontSize: 13)),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: GestureDetector(
-                                onTap: () {
-                                  // TODO: Navigate to Privacy Policy
-                                  print("Privacy Policy tapped");
-                                },
-                                child: Text(
-                                  "privacy".tr,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: AppColors.primaryNeon,
-                                    fontWeight: FontWeight.bold,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
+                        ],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: _busy ? null : _handleSignUp,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black,
+                          minimumSize: const Size.fromHeight(56),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          _busy ? "creating_aura".tr : "Create Account",
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // 6. Footer Links
+                    Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "Already have an account? ",
+                            style: TextStyle(color: Colors.white.withOpacity(0.5)),
+                          ),
+                          GestureDetector(
+                            onTap: () => Get.to(() => const LoginScreen()),
+                            child: const Text(
+                              "Sign In",
+                              style: TextStyle(
+                                color: Color(0xFF7C83FD),
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            TextSpan(text: "and".tr, style: TextStyle(fontSize: 13)),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: GestureDetector(
-                                onTap: () {
-                                  // TODO: Navigate to Terms
-                                  print("Terms tapped");
-                                },
-                                child: Text(
-                                  "terms".tr,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: AppColors.primaryNeon,
-                                    fontWeight: FontWeight.bold,
-                                    decoration: TextDecoration.underline,
-                                  ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 60),
+
+                    // 7. Legal Text
+                    GestureDetector(
+                      onTap: () => Get.to(() => const PrivacyTermsPage()),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Text(
+                              "By signing up you agree with our",
+                              style: TextStyle(color: Colors.white.withOpacity(0.4), fontSize: 13),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Privacy ",
+                                  style: TextStyle(color: const Color(0xFF7C83FD).withOpacity(0.8), fontWeight: FontWeight.w600),
                                 ),
-                              ),
+                                Text("and ", style: TextStyle(color: Colors.white.withOpacity(0.4))),
+                                Text(
+                                  "Term",
+                                  style: TextStyle(color: const Color(0xFF7C83FD).withOpacity(0.8), fontWeight: FontWeight.w600),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 40),
                   ],
                 ),
               ),
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 10,
-                left: 20,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface.withOpacity(0.5),
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
-                    onPressed: () => Get.back(),
-                  ),
-                ),
-              ),
-            ],
-          )
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // --- Helper Widgets for the Image Style ---
+
+  Widget _buildFieldLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0, left: 4),
+      child: Text(
+        label,
+        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+      ),
+    );
+  }
+
+  Widget _buildSSTextField({
+    required TextEditingController controller,
+    required String hint,
+    bool isPassword = false,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: isPassword,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
+        filled: true,
+        fillColor: Colors.white.withOpacity(0.05),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF7C83FD), width: 1),
+        ),
       ),
     );
   }
